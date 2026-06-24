@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Progress } from 'antd';
 import axios from 'axios';
@@ -11,8 +11,14 @@ const Results = () => {
   console.log('State passed to Results:', state);
 
   // Ensure resumeKeywords and jobKeywords are arrays
-  const resumeKeywords = Array.isArray(state?.resumeKeywords) ? state.resumeKeywords : [];
-  const jobKeywords = Array.isArray(state?.jobKeywords) ? state.jobKeywords : [];
+  const resumeKeywords = useMemo(
+    () => (Array.isArray(state?.resumeKeywords) ? state.resumeKeywords : []),
+    [state?.resumeKeywords]
+  );
+  const jobKeywords = useMemo(
+    () => (Array.isArray(state?.jobKeywords) ? state.jobKeywords : []),
+    [state?.jobKeywords]
+  );
 
   // State to store sorted keywords
   const [sortedResumeKeywords, setSortedResumeKeywords] = useState([]);
@@ -57,18 +63,8 @@ const Results = () => {
         jobKeywords,
       });
 
-      // Validate JSON response
-      let softMatches = [];
-      try {
-        softMatches = response.data.softMatches || [];
-      } catch (jsonError) {
-        console.error('Error parsing JSON response:', jsonError.message);
-        throw new Error('Failed to parse JSON response from OpenAI.');
-      }
-
       // Set the final progress and update state with response
       setLoadingProgress(100);
-
       setSoftMatches(response.data.softMatches || []);
     } catch (error) {
       console.error('Error fetching soft matches:', error.message);
